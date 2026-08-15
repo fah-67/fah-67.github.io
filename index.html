@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Get Jacked</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --glass:rgba(255,255,255,0.08);
+  --glass-strong:rgba(255,255,255,0.14);
+  --glass-border:rgba(255,255,255,0.18);
+  --text:#f8fafc;
+  --muted:rgba(248,250,252,0.65);
+  --accent:#7dd3fc;
+  --accent2:#a78bfa;
+  --success:#4ade80;
+  --rest:#fbbf24;
+  --warm:#fb923c;
+  --radius:20px;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  min-height:100vh;color:var(--text);
+  background:linear-gradient(135deg,#0f0c29 0%,#302b63 40%,#24243e 70%,#0f2027 100%);
+  background-attachment:fixed;line-height:1.5;overflow-x:hidden;
+}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(80px);opacity:.45;pointer-events:none;z-index:0}
+body::before{width:420px;height:420px;background:#6366f1;top:-100px;left:-80px}
+body::after{width:380px;height:380px;background:#06b6d4;bottom:-80px;right:-60px}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:24px 16px 48px}
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+.glass-strong{background:var(--glass-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.15)}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:12px}
+header h1{font-size:26px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.meta{color:var(--muted);font-size:13px;margin-top:4px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{padding:18px 14px;text-align:center}
+.stat-num{font-size:30px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border:none;border-radius:14px;font-weight:600;font-size:15px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{width:100%;padding:18px 24px;font-size:17px;margin:8px 0 18px;background:linear-gradient(135deg,rgba(125,211,252,.35),rgba(167,139,250,.35));border:1px solid rgba(255,255,255,.25);color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.25)}
+.btn-success{width:100%;padding:16px 24px;font-size:16px;background:linear-gradient(135deg,rgba(74,222,128,.35),rgba(34,197,94,.4));border:1px solid rgba(74,222,128,.4);color:#ecfdf5}
+.btn-rest{width:100%;padding:16px 24px;font-size:16px;background:linear-gradient(135deg,rgba(251,191,36,.3),rgba(245,158,11,.35));border:1px solid rgba(251,191,36,.45);color:#fef3c7}
+.btn-warm{width:100%;padding:16px 24px;font-size:16px;background:linear-gradient(135deg,rgba(251,146,60,.35),rgba(249,115,22,.4));border:1px solid rgba(251,146,60,.45);color:#ffedd5}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);color:var(--muted);padding:8px 14px;font-size:13px;border-radius:12px}
+.btn-skip{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--muted);padding:10px 16px;font-size:13px;border-radius:12px;margin-top:10px;width:100%}
+.card{padding:18px;margin-top:14px}
+.card h3{font-size:15px;margin-bottom:6px;font-weight:600}
+.card p{font-size:14px;color:var(--muted)}
+.card .small{font-size:12px;margin-top:4px;opacity:.8}
+.recent-list{list-style:none;margin-top:10px}
+.recent-list li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.recent-list li:last-child{border-bottom:none}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+.guide-progress{display:flex;gap:5px;margin-bottom:18px;flex-wrap:wrap}
+.guide-dot{height:6px;flex:1;min-width:18px;border-radius:3px;background:rgba(255,255,255,.12)}
+.guide-dot.done{background:var(--success)}
+.guide-dot.active{background:var(--accent)}
+.guide-dot.warm{background:rgba(251,146,60,.5)}
+.guide-dot.warm.active{background:var(--warm)}
+
+.timer-ring-wrap{display:flex;justify-content:center;margin:20px 0 16px}
+.timer-ring{
+  width:200px;height:200px;border-radius:50%;
+  background:conic-gradient(var(--accent) var(--p,0%), rgba(255,255,255,.08) 0);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 40px rgba(125,211,252,.15);
+}
+.timer-ring.resting{background:conic-gradient(var(--rest) var(--p,0%), rgba(255,255,255,.08) 0);box-shadow:0 0 40px rgba(251,191,36,.2)}
+.timer-ring.warming{background:conic-gradient(var(--warm) var(--p,0%), rgba(255,255,255,.08) 0);box-shadow:0 0 40px rgba(251,146,60,.25)}
+.timer-inner{
+  width:168px;height:168px;border-radius:50%;
+  background:rgba(15,12,41,.85);backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.1);
+}
+.timer-num{font-size:52px;font-weight:700;letter-spacing:-1px;line-height:1}
+.timer-label{font-size:13px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+.ex-title{text-align:center;font-size:22px;font-weight:700;margin-bottom:4px}
+.ex-sets{text-align:center;font-size:15px;color:var(--accent);font-weight:600;margin-bottom:6px}
+.ex-reps{text-align:center;font-size:14px;color:var(--muted);margin-bottom:16px}
+.ex-tip{font-size:13px;color:var(--muted);text-align:center;padding:0 8px;margin-bottom:12px;line-height:1.45}
+
+.phase-badge{
+  display:block;width:fit-content;margin:0 auto 12px;padding:4px 12px;border-radius:20px;
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+}
+.phase-work{background:rgba(125,211,252,.2);color:var(--accent);border:1px solid rgba(125,211,252,.35)}
+.phase-rest{background:rgba(251,191,36,.2);color:var(--rest);border:1px solid rgba(251,191,36,.4)}
+.phase-ready{background:rgba(167,139,250,.2);color:var(--accent2);border:1px solid rgba(167,139,250,.35)}
+.phase-warm{background:rgba(251,146,60,.2);color:var(--warm);border:1px solid rgba(251,146,60,.4)}
+
+.yt-mini{
+  display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;
+  padding:8px 12px;background:rgba(255,0,0,.12);border:1px solid rgba(255,80,80,.3);
+  border-radius:10px;color:#ff6b6b;text-decoration:none;font-weight:600;font-size:12px;
+}
+.center{text-align:center}
+.how-list{padding-left:18px;margin:10px 0;font-size:13px;color:rgba(248,250,252,.8)}
+.how-list li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="dashboard-screen">
+  <header>
+    <div>
+      <h1>Get Jacked</h1>
+      <p class="meta">Started: <strong id="start-date">—</strong> · Streak: <strong id="streak">0</strong> days</p>
+    </div>
+  </header>
+  <div class="stats-row">
+    <div class="stat-card glass">
+      <div class="stat-num" id="total-workouts">0</div>
+      <div class="stat-label">Workouts Done</div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-num" id="days-since">0</div>
+      <div class="stat-label">Days Since Start</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="startWorkout()">▶ Start Today's Workout</button>
+  <div class="card glass">
+    <h3>Your Plan</h3>
+    <p>Warm-up with timers → Main lifts with sets & rest → Finisher</p>
+    <p class="small">3 days/week · 5 kg DB + 10 kg barbell · Form first</p>
+  </div>
+  <div class="card glass">
+    <h3>Recent Completions</h3>
+    <ul id="recent-list" class="recent-list">
+      <li class="muted">No workouts completed yet. Start your first one!</li>
+    </ul>
+  </div>
+</div>
+
+<div id="workout-screen" class="hidden">
+  <header>
+    <button class="btn btn-ghost" onclick="quitWorkout()">← Quit</button>
+    <h1 style="font-size:18px" id="guide-header">Workout</h1>
+    <span style="width:56px"></span>
+  </header>
+  <div class="guide-progress" id="guide-progress"></div>
+  <div class="glass-strong" style="padding:24px 18px;text-align:center">
+    <span class="phase-badge phase-ready" id="phase-badge">Ready</span>
+    <div class="ex-title" id="ex-title">—</div>
+    <div class="ex-sets" id="ex-sets"></div>
+    <div class="ex-reps" id="ex-reps"></div>
+    <div class="timer-ring-wrap">
+      <div class="timer-ring" id="timer-ring" style="--p:0%">
+        <div class="timer-inner">
+          <div class="timer-num" id="timer-num">—</div>
+          <div class="timer-label" id="timer-label">ready</div>
+        </div>
+      </div>
+    </div>
+    <p class="ex-tip" id="ex-tip"></p>
+    <div class="center">
+      <a class="yt-mini" id="yt-link" href="#" target="_blank" rel="noopener" style="display:none">▶ Watch form demo</a>
+    </div>
+  </div>
+  <div style="margin-top:18px">
+    <button class="btn btn-success" id="main-btn">Start</button>
+    <button class="btn-skip" id="skip-btn" style="display:none">Skip →</button>
+  </div>
+  <div class="card glass" style="margin-top:16px" id="how-card">
+    <h3 style="font-size:13px;color:var(--muted)">How to do it</h3>
+    <ol class="how-list" id="how-list"></ol>
+  </div>
+</div>
+
+<div id="done-screen" class="hidden">
+  <div class="glass-strong" style="padding:40px 24px;text-align:center;margin-top:40px">
+    <div style="font-size:48px;margin-bottom:12px">🎉</div>
+    <h1 style="font-size:24px;margin-bottom:8px">Workout Complete!</h1>
+    <p class="muted" style="margin-bottom:24px">Great job. Rest well and come back next session.</p>
+    <button class="btn btn-primary" onclick="finishAndHome()">Back to Home</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "get_jacked_guided_v2";
+const memoryStore = {};
+let HAS_LS = false;
+try {
+  const s = window.localStorage; const k = "__gj__";
+  s.setItem(k,"1"); s.removeItem(k); HAS_LS = true;
+} catch(e) { HAS_LS = false; }
+function storageGet(key) {
+  if (HAS_LS) { try { return window.localStorage.getItem(key); } catch(e) {} }
+  return memoryStore.hasOwnProperty(key) ? memoryStore[key] : null;
+}
+function storageSet(key, value) {
+  if (HAS_LS) { try { window.localStorage.setItem(key, value); return; } catch(e) {} }
+  memoryStore[key] = value;
+}
+
+/* type: "timed" = countdown work timer | "reps" = do reps then rest */
+const STEPS = [
+  // ---- WARM-UP (timed + light) ----
+  {
+    section: "warmup",
+    name: "Jumping Jacks / High Knees",
+    type: "timed",
+    duration: 60,
+    sets: 1,
+    rest: 15,
+    tip: "Stay light on your feet. Keep a steady rhythm for the full 60 seconds.",
+    how: ["Jump feet out while raising arms, then back in.", "Or run high knees in place.", "Breathe steadily — this is only a warm-up."],
+    youtube: "https://www.youtube.com/results?search_query=jumping+jacks+proper+form"
+  },
+  {
+    section: "warmup",
+    name: "Arm Circles",
+    type: "timed",
+    duration: 40,
+    sets: 1,
+    rest: 10,
+    tip: "20 sec forward, 20 sec backward. Big controlled circles.",
+    how: ["Arms straight out to the sides.", "Circle forward for ~20 seconds.", "Then reverse for ~20 seconds."],
+    youtube: "https://www.youtube.com/results?search_query=arm+circles+warm+up"
+  },
+  {
+    section: "warmup",
+    name: "Bodyweight Squats",
+    type: "reps",
+    reps: "10 reps",
+    sets: 1,
+    rest: 20,
+    tip: "Slow and controlled. Wake up the legs — don’t rush.",
+    how: ["Feet shoulder-width, toes slightly out.", "Sit back, chest up.", "Stand up through your heels."],
+    youtube: "https://www.youtube.com/results?search_query=bodyweight+squat+form"
+  },
+  {
+    section: "warmup",
+    name: "Knee Push-ups",
+    type: "reps",
+    reps: "8–10 reps",
+    sets: 1,
+    rest: 20,
+    tip: "Warm the chest and shoulders. Full range, easy pace.",
+    how: ["Knees on floor, hands under shoulders.", "Lower chest, push back up.", "Keep body in a straight line from knees to head."],
+    youtube: "https://www.youtube.com/results?search_query=knee+push+ups+form"
+  },
+  {
+    section: "warmup",
+    name: "Light Stretch",
+    type: "timed",
+    duration: 45,
+    sets: 1,
+    rest: 10,
+    tip: "Shoulders, hips, hamstrings. No bouncing — ease into each stretch.",
+    how: ["Arm across chest (shoulders).", "Hip flexor / lunge stretch.", "Hamstring reach (gentle)."],
+    youtube: "https://www.youtube.com/results?search_query=quick+full+body+stretch+warm+up"
+  },
+  // ---- MAIN ----
+  {
+    section: "main",
+    name: "Squat Variation",
+    type: "reps",
+    reps: "12–20 reps",
+    sets: 4,
+    rest: 60,
+    tip: "Chest up, hips back. Drive through heels.",
+    how: ["Feet shoulder-width, toes out.", "Hips back like sitting on a chair.", "Thighs parallel if possible.", "Progress: bodyweight → goblet (5 kg) → reverse lunges."],
+    youtube: "https://www.youtube.com/results?search_query=how+to+do+bodyweight+squat+form"
+  },
+  {
+    section: "main",
+    name: "Push-ups + Overhead Press",
+    type: "reps",
+    reps: "10–20 push-ups + press",
+    sets: 4,
+    rest: 60,
+    tip: "Straight body line. Then press weight overhead.",
+    how: ["Hands wider than shoulders.", "Lower chest, push up. Core tight.", "Then overhead press with 5 kg DB or 10 kg barbell."],
+    youtube: "https://www.youtube.com/results?search_query=how+to+do+push+ups+proper+form"
+  },
+  {
+    section: "main",
+    name: "Bent-over Row",
+    type: "reps",
+    reps: "10–15 reps",
+    sets: 4,
+    rest: 60,
+    tip: "Back flat. Pull to lower ribs. Squeeze blades.",
+    how: ["Hinge at hips, slight knee bend.", "Pull to lower ribs / stomach.", "Lower slowly. Single-arm row also works."],
+    youtube: "https://www.youtube.com/results?search_query=how+to+do+dumbbell+bent+over+row+form"
+  },
+  {
+    section: "main",
+    name: "Romanian Deadlift",
+    type: "reps",
+    reps: "12–15 reps",
+    sets: 3,
+    rest: 60,
+    tip: "Hips back, back flat. Feel hamstrings. No rounding.",
+    how: ["Bar in front of thighs.", "Push hips back, bar slides down legs.", "Stand tall. Or single-leg with 5 kg."],
+    youtube: "https://www.youtube.com/results?search_query=how+to+do+romanian+deadlift+form"
+  },
+  {
+    section: "main",
+    name: "Core + Arms Finisher",
+    type: "reps",
+    reps: "Plank 20–40s · curls · triceps",
+    sets: 3,
+    rest: 45,
+    tip: "Plank tight. Curls controlled. Triceps slow.",
+    how: ["Plank 20–40 sec.", "Dumbbell curls 12–15.", "Overhead triceps or floor dips."],
+    youtube: "https://www.youtube.com/results?search_query=how+to+do+plank+dumbbell+curl+triceps+extension"
+  }
+];
+
+let stepIndex = 0;
+let setIndex = 0;
+let phase = "ready"; // ready | work | rest
+let timerId = null;
+let timeLeft = 0;
+let timerTotal = 0;
+
+function loadData() {
+  try { const r = storageGet(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return { start_date: null, completed_workouts: [], streak: 0 };
+}
+function saveData(d) { try { storageSet(STORAGE_KEY, JSON.stringify(d)); } catch(e) {} }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function daysBetween(ds) {
+  if (!ds) return 0;
+  return Math.max(0, Math.floor((new Date() - new Date(ds)) / 86400000));
+}
+
+function show(id) {
+  ["dashboard-screen","workout-screen","done-screen"].forEach(s => {
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+}
+
+function refreshDashboard() {
+  const data = loadData();
+  if (!data.start_date) { data.start_date = todayStr(); saveData(data); }
+  document.getElementById("start-date").textContent = data.start_date || "—";
+  document.getElementById("streak").textContent = data.streak || 0;
+  document.getElementById("total-workouts").textContent = (data.completed_workouts || []).length;
+  document.getElementById("days-since").textContent = daysBetween(data.start_date);
+  const list = document.getElementById("recent-list");
+  const completed = (data.completed_workouts || []).slice().reverse().slice(0, 8);
+  list.innerHTML = completed.length
+    ? completed.map(d => `<li>✓ ${d}</li>`).join("")
+    : '<li class="muted">No workouts completed yet. Start your first one!</li>';
+}
+
+function startWorkout() {
+  stepIndex = 0; setIndex = 0; phase = "ready";
+  stopTimer();
+  renderGuide();
+  show("workout-screen");
+  window.scrollTo(0, 0);
+}
+function quitWorkout() {
+  stopTimer();
+  refreshDashboard();
+  show("dashboard-screen");
+}
+
+function buildProgress() {
+  const el = document.getElementById("guide-progress");
+  el.innerHTML = STEPS.map((s, i) => {
+    let cls = "guide-dot";
+    if (s.section === "warmup") cls += " warm";
+    if (i < stepIndex) cls += " done";
+    else if (i === stepIndex) cls += " active";
+    return `<div class="${cls}"></div>`;
+  }).join("");
+}
+
+function renderGuide() {
+  const step = STEPS[stepIndex];
+  if (!step) { completeAll(); return; }
+
+  const isWarm = step.section === "warmup";
+  document.getElementById("guide-header").textContent = isWarm
+    ? `Warm-up ${stepIndex + 1}/5`
+    : `Exercise ${stepIndex - 4}/${STEPS.length - 5}`;
+
+  document.getElementById("ex-title").textContent = step.name;
+  document.getElementById("ex-sets").textContent = step.sets > 1
+    ? `Set ${setIndex + 1} of ${step.sets}`
+    : (isWarm ? "Warm-up" : "Working set");
+  document.getElementById("ex-reps").textContent = step.type === "timed"
+    ? step.duration + " seconds"
+    : (step.reps || "");
+  document.getElementById("ex-tip").textContent = step.tip || "";
+  document.getElementById("how-list").innerHTML = (step.how || []).map(h => `<li>${h}</li>`).join("");
+  const yt = document.getElementById("yt-link");
+  if (step.youtube) { yt.href = step.youtube; yt.style.display = "inline-flex"; }
+  else yt.style.display = "none";
+  buildProgress();
+
+  const badge = document.getElementById("phase-badge");
+  const ring = document.getElementById("timer-ring");
+  const num = document.getElementById("timer-num");
+  const label = document.getElementById("timer-label");
+  const mainBtn = document.getElementById("main-btn");
+  const skipBtn = document.getElementById("skip-btn");
+
+  ring.classList.remove("resting", "warming");
+  skipBtn.style.display = "none";
+
+  if (phase === "ready") {
+    badge.className = "phase-badge " + (isWarm ? "phase-warm" : "phase-ready");
+    badge.textContent = isWarm ? "Warm-up" : "Ready";
+    num.textContent = step.type === "timed" ? step.duration : "—";
+    label.textContent = step.type === "timed" ? "sec" : "ready";
+    ring.style.setProperty("--p", "0%");
+    if (isWarm) ring.classList.add("warming");
+    mainBtn.className = "btn " + (isWarm ? "btn-warm" : "btn-success");
+    mainBtn.textContent = step.type === "timed" ? "Start timer" : `Start Set ${setIndex + 1}`;
+    mainBtn.onclick = startWork;
+  } else if (phase === "work") {
+    if (step.type === "timed") {
+      badge.className = "phase-badge phase-warm";
+      badge.textContent = "Go!";
+      if (isWarm) ring.classList.add("warming");
+      mainBtn.className = "btn btn-warm";
+      mainBtn.textContent = "Working…";
+      mainBtn.onclick = null;
+      skipBtn.style.display = "block";
+      skipBtn.textContent = "Skip →";
+      skipBtn.onclick = () => { stopTimer(); finishWork(); };
+    } else {
+      badge.className = "phase-badge phase-work";
+      badge.textContent = "Working";
+      num.textContent = "GO";
+      label.textContent = "do your reps";
+      ring.style.setProperty("--p", "100%");
+      mainBtn.className = "btn btn-success";
+      mainBtn.textContent = "✓ Done with set";
+      mainBtn.onclick = finishWork;
+    }
+  } else if (phase === "rest") {
+    badge.className = "phase-badge phase-rest";
+    badge.textContent = "Rest";
+    ring.classList.add("resting");
+    mainBtn.className = "btn btn-rest";
+    mainBtn.textContent = "Resting…";
+    mainBtn.onclick = null;
+    skipBtn.style.display = "block";
+    skipBtn.textContent = "Skip rest →";
+    skipBtn.onclick = skipRest;
+  }
+}
+
+function startWork() {
+  const step = STEPS[stepIndex];
+  phase = "work";
+  if (step.type === "timed") {
+    startWorkTimer(step.duration);
+  }
+  renderGuide();
+}
+
+function startWorkTimer(seconds) {
+  stopTimer();
+  timeLeft = seconds;
+  timerTotal = seconds;
+  updateTimerUI("work");
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimerUI("work");
+    if (timeLeft <= 0) {
+      stopTimer();
+      finishWork();
+    }
+  }, 1000);
+}
+
+function startRestTimer(seconds) {
+  stopTimer();
+  timeLeft = seconds;
+  timerTotal = seconds;
+  updateTimerUI("rest");
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimerUI("rest");
+    if (timeLeft <= 0) {
+      stopTimer();
+      advanceAfterRest();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(mode) {
+  const num = document.getElementById("timer-num");
+  const label = document.getElementById("timer-label");
+  const ring = document.getElementById("timer-ring");
+  num.textContent = Math.max(0, timeLeft);
+  label.textContent = mode === "rest" ? "sec rest" : "sec left";
+  const pct = timerTotal > 0 ? ((timerTotal - timeLeft) / timerTotal) * 100 : 0;
+  ring.style.setProperty("--p", pct + "%");
+}
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+function finishWork() {
+  const step = STEPS[stepIndex];
+  // last set of last step?
+  if (setIndex + 1 >= step.sets && stepIndex + 1 >= STEPS.length) {
+    completeAll();
+    return;
+  }
+  if (setIndex + 1 < step.sets) {
+    phase = "rest";
+    startRestTimer(step.rest || 60);
+    renderGuide();
+  } else {
+    // next step
+    stepIndex++;
+    setIndex = 0;
+    phase = "ready";
+    stopTimer();
+    renderGuide();
+  }
+}
+
+function advanceAfterRest() {
+  setIndex++;
+  phase = "ready";
+  renderGuide();
+}
+
+function skipRest() {
+  stopTimer();
+  advanceAfterRest();
+}
+
+function completeAll() {
+  stopTimer();
+  const data = loadData();
+  const today = todayStr();
+  const completed = data.completed_workouts || [];
+  if (!completed.includes(today)) {
+    completed.push(today);
+    data.completed_workouts = completed;
+    const sorted = completed.slice().sort().reverse();
+    let streak = 0, check = new Date();
+    for (const d of sorted) {
+      if (d === check.toISOString().slice(0, 10)) {
+        streak++; check.setDate(check.getDate() - 1);
+      } else break;
+    }
+    data.streak = streak;
+    saveData(data);
+  }
+  show("done-screen");
+}
+
+function finishAndHome() {
+  refreshDashboard();
+  show("dashboard-screen");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  refreshDashboard();
+  show("dashboard-screen");
+});
+</script>
+</body>
+</html>
